@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RK Shopping Mall - Flipkart Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f1f3f6;
+            padding-bottom: 70px;
+            max-width: 480px;
+            margin: 0 auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            min-height: 100vh;
+        }
+
+        /* --- Header & Search Bar --- */
+        .app-header {
+            background-color: #2874f0;
+            padding: 12px 15px;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: bold;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background: #ffffff;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+        }
+
+        /* --- Top Quick Categories --- */
+        .top-cats {
+            display: flex;
+            justify-content: space-around;
+            background: #ffffff;
+            padding: 12px 5px;
+            margin-bottom: 8px;
+        }
+
+        .top-cat-item {
+            text-align: center;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .top-cat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 5px;
+            font-size: 24px;
+        }
+
+        .cat-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* --- Address Bar --- */
+        .address-bar {
+            background: #ffffff;
+            padding: 10px 15px;
+            font-size: 12px;
+            color: #555;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid #f0f0f0;
+            margin-bottom: 8px;
+        }
+
+        /* --- Banner Section --- */
+        .banner {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            margin: 10px;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ffe0b2;
+        }
+
+        .banner-text h3 {
+            color: #d84315;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .banner-text p {
+            font-size: 12px;
+            color: #444;
+            font-weight: bold;
+        }
+
+        .banner-img {
+            font-size: 45px;
+        }
+
+        /* --- Category Grid --- */
+        .section-title {
+            font-size: 15px;
+            font-weight: bold;
+            padding: 10px 15px 5px;
+            color: #222;
+        }
+
+        .cats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .cat-card {
+            text-align: center;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .cat-circle {
+            width: 45px;
+            height: 45px;
+            background: #e3f2fd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 6px;
+            font-size: 20px;
+        }
+
+        /* --- Product Grid Section --- */
+        .product-section {
+            background: #e8f5e9;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .product-section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1b5e20;
+            margin-bottom: 12px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-thumb {
+            height: 100px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .product-price {
+            font-size: 14px;
+            font-weight: bold;
+            color: #388e3c;
+            margin-bottom: 8px;
+        }
+
+        .add-btn {
+            background: #ff9f00;
+            color: white;
+            border: none;
+            padding: 7px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .add-btn:active {
+            background: #fb641b;
+        }
+
+        /* --- Bottom Navigation --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            border-top: 1px solid #ddd;
+            z-index: 1000;
+        }
+
+        .nav-link {
+            text-align: center;
+            text-decoration: none;
+            color: #666;
+            font-size: 11px;
+        }
+
+        .nav-link.active {
+            color: #2874f0;
+            font-weight: bold;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <div class="app-header">
+        <div class="header-top">
+            <span class="brand-title">RK Shopping Mall</span>
+            <button onclick="logout()" style="background:#ff6161; color:white; border:none; padding:4px 10px; border-radius:4px; font-size:12px; cursor:pointer;">लॉगआउट</button>
+        </div>
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search for products, brands and more">
+        </div>
+    </div>
+
+    <!-- Top Quick Services -->
+    <div class="top-cats">
+        <a href="#" class="top-cat-item">
+            <div class="top-cat-icon" style="background:#fff9c4; color:#d7ccc8;">🛍️</div>
+            <div class="cat-label">Mall</div>
+        </a>
+        <a href="#" class="top-cat-item">
+            <div class="top-cat-icon" style="background:#ffe0b2;">⚡</div>
+            <div class="cat-label">Minutes</div>
+        </a>
+        <a href="#" class="top-cat-item">
+            <div class="top-cat-icon" style="background:#e1f5fe;">✈️</div>
+            <div class="cat-label">Travel</div>
+        </a>
+        <a href="#" class="top-cat-item">
+            <div class="top-cat-icon" style="background:#e8f5e9;">🛒</div>
+            <div class="cat-label">Grocery</div>
+        </a>
+    </div>
+
+    <!-- Address Bar -->
+    <div class="address-bar">
+        <span>📍 Deliver to: <b>Pune - 411001</b></span>
+        <span style="color:#2874f0; font-weight:bold;">Change</span>
+    </div>
+
+    <!-- Banner -->
+    <div class="banner">
+        <div class="banner-text">
+            <h3>FREEDOM SALE Live!</h3>
+            <p>मिक्सर ग्राइंडर ₹989 पासून सुरू</p>
+            <span style="font-size: 11px; color:#e65100;">10% Instant Discount on SBI Card</span>
+        </div>
+        <div class="banner-img">🔌</div>
+    </div>
+
+    <!-- Categories Grid -->
+    <div class="section-title">सर्व कॅटेगरी (Categories)</div>
+    <div class="cats-grid">
+        <a href="#" class="cat-card">
+            <div class="cat-circle">📱</div>
+            <div class="cat-label">मोबाईल</div>
+        </a>
+        <a href="#" class="cat-card">
+            <div class="cat-circle">👕</div>
+            <div class="cat-label">फैशन</div>
+        </a>
+        <a href="#" class="cat-card">
+            <div class="cat-circle">🎧</div>
+            <div class="cat-label">इलेक्ट्रॉनिक्स</div>
+        </a>
+        <a href="#" class="cat-card">
+            <div class="cat-circle">🏠</div>
+            <div class="cat-label">होम व किचन</div>
+        </a>
+    </div>
+
+    <!-- Products Grid (Rahul, क्या आपको इनमें से कुछ चाहिए?) -->
+    <div class="product-section">
+        <div class="product-section-title">तुमच्यासाठी खास प्रॉडक्ट्स (Suggested For You)</div>
+        <div class="product-grid" id="productGrid">
+            <!-- JavaScript द्वारे प्रॉडक्ट्स इथे लोड होतील -->
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-link active">
+            <span class="nav-icon">🏠</span>
+            होम
+        </a>
+        <a href="#" class="nav-link">
+            <span class="nav-icon">📊</span>
+            कॅटेगरी
+        </a>
+        <a href="#" class="nav-link">
+            <span class="nav-icon">🏷️</span>
+            ऑफर्स
+        </a>
+        <a href="#" class="nav-link">
+            <span class="nav-icon">👤</span>
+            अकाउंट
+        </a>
+        <a href="#" class="nav-link">
+            <span class="nav-icon">🛒</span>
+            कार्ट
+        </a>
+    </div>
+
+    <!-- JavaScript code -->
+    <script>
+        // Flipkart style products list
+        const productsList = [
+            { id: 1, name: "Smart Watch", price: "₹1,499", icon: "⌚" },
+            { id: 2, name: "Wireless Earbuds", price: "₹999", icon: "🎧" },
+            { id: 3, name: "5G Smartphone", price: "₹12,999", icon: "📱" },
+            { id: 4, name: "Mixer Grinder", price: "₹989", icon: "🔌" },
+            { id: 5, name: "Running Shoes", price: "₹1,299", icon: "👟" },
+            { id: 6, name: "Bluetooth Speaker", price: "₹899", icon: "🔊" }
+        ];
+
+        // Display products dynamically
+        const container = document.getElementById('productGrid');
+        productsList.forEach(item => {
+            container.innerHTML += `
+                <div class="product-card">
+                    <div class="product-thumb">${item.icon}</div>
+                    <div class="product-name">${item.name}</div>
+                    <div class="product-price">${item.price}</div>
+                    <button class="add-btn" onclick="addToCart('${item.name}')">Add to Cart</button>
+                </div>
+            `;
+        });
+
+        function addToCart(name) {
+            alert(name + " तुमच्या कार्टमध्ये यशस्वीरित्या ॲड झाला आहे! 🛒");
+        }
+
+        function logout() {
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+</html>

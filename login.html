@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RK Shopping Mall - Dashboard with Cart & Orders</title>
+    <!-- Razorpay Payment Gateway Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #f1f3f6;
+            padding-bottom: 70px;
+            max-width: 480px;
+            margin: 0 auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .app-header {
+            background-color: #2874f0;
+            padding: 12px 15px;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .brand-title {
+            font-size: 20px;
+            font-weight: bold;
+            font-style: italic;
+        }
+        .search-box {
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Views Container */
+        .view-section {
+            display: none;
+            padding: 15px;
+        }
+        .view-section.active-view {
+            display: block;
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 15px;
+            font-weight: bold;
+            padding: 12px 15px 8px;
+            color: #222;
+            background: #fff;
+            margin-top: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        /* Categories Grid */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px 8px;
+            background: #ffffff;
+            padding: 15px 10px;
+            margin-bottom: 8px;
+        }
+
+        .category-item {
+            text-align: center;
+            text-decoration: none;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .category-img-box {
+            width: 55px;
+            height: 55px;
+            background: #f8f9fa;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 6px;
+            border: 1px solid #e0e0e0;
+            font-size: 24px;
+        }
+
+        .category-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: #212121;
+            line-height: 1.2;
+        }
+
+        /* Dynamic Products Display Section */
+        .dynamic-section {
+            padding: 15px;
+            background: #ffffff;
+            margin-top: 8px;
+        }
+
+        .category-heading {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2874f0;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #2874f0;
+            padding-bottom: 5px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .product-card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .product-thumb {
+            font-size: 45px;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .product-price {
+            font-size: 14px;
+            font-weight: bold;
+            color: #388e3c;
+            margin-bottom: 8px;
+        }
+
+        .add-btn {
+            background: #ff9f00;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Cart & Orders Cards */
+        .card-item {
+            background: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ddd;
+        }
+        .btn-danger {
+            background: #ff6161;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .btn-success {
+            background: #388e3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .checkout-box {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: right;
+            font-weight: bold;
+        }
+        .pay-btn {
+            background: #2874f0;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            background: #ff6161; 
+            color: white; 
+            border: none; 
+            padding: 5px 12px; 
+            border-radius: 4px; 
+            font-size: 12px; 
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            border-top: 1px solid #ddd;
+            z-index: 1000;
+        }
+        .nav-link {
+            text-align: center;
+            text-decoration: none;
+            color: #666;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .nav-link.active {
+            color: #2874f0;
+            font-weight: bold;
+        }
+        .nav-icon {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="app-header">
+        <div class="header-top">
+            <span class="brand-title">RK Shopping Mall</span>
+            <button class="logout-btn" onclick="logout()">लॉगआउट</button>
+        </div>
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search products, brands...">
+        </div>
+    </div>
+
+    <!-- 1. HOME VIEW -->
+    <div id="homeView" class="view-section active-view">
+        <div class="section-title">सर्व कॅटेगरी (All Categories)</div>
+        <div class="categories-grid" id="categoriesGrid"></div>
+
+        <div class="dynamic-section">
+            <div class="category-heading" id="catTitle">सर्व प्रॉडक्ट्स</div>
+            <div class="product-grid" id="dynamicProductGrid"></div>
+        </div>
+    </div>
+
+    <!-- 2. CART VIEW -->
+    <div id="cartView" class="view-section">
+        <h2 style="font-size: 18px; margin-bottom: 10px; color: #2874f0;">तुमची शॉपिंग कार्ट (Cart)</h2>
+        <div id="cartItemsContainer"></div>
+        <div class="checkout-box" id="checkoutSection" style="display:none;">
+            <div id="totalAmountText" style="margin-bottom: 10px; font-size: 16px;">एकूण रक्कम: ₹0</div>
+            <button class="pay-btn" onclick="payWithRazorpay()">ऑनलाइन पेमेंट करा (Razorpay)</button>
+            <button class="pay-btn" style="background:#388e3c; margin-left: 5px;" onclick="placeCODOrder()">कॅश ऑन डिलिव्हरी (COD)</button>
+        </div>
+    </div>
+
+    <!-- 3. ORDERS VIEW -->
+    <div id="ordersView" class="view-section">
+        <h2 style="font-size: 18px; margin-bottom: 10px; color: #2874f0;">माझ्या ऑर्डर्स (My Orders)</h2>
+        <div id="myOrdersContainer">
+            <p style="color: #777; text-align: center; margin-top: 20px;">सध्या कोणतीही ऑर्डर केली नाही.</p>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav">
+        <a class="nav-link active" onclick="switchView('homeView', this)"><span class="nav-icon">🏠</span>होम</a>
+        <a class="nav-link" onclick="switchView('cartView', this)"><span class="nav-icon">🛒</span>कार्ट (<span id="cartCount">0</span>)</a>
+        <a class="nav-link" onclick="switchView('ordersView', this)"><span class="nav-icon">📦</span>ऑर्डर्स</a>
+    </div>
+
+    <script>
+        // संपूर्ण कॅटेगरी आणि प्रॉडक्ट्सचा डेटाबेस (तुझा जुना डेटा)
+        const storeData = {
+            "मोबाईल": [
+                { name: "Samsung Galaxy S24", price: 69999, icon: "📱" },
+                { name: "iPhone 15 Pro", price: 129999, icon: "📱" },
+                { name: "OnePlus 12", price: 64999, icon: "📱" },
+                { name: "Redmi Note 13 Pro", price: 24999, icon: "📱" }
+            ],
+            "फैशन": [
+                { name: "Men's Casual Shirt", price: 799, icon: "👕" },
+                { name: "Women's Ethnic Kurti", price: 999, icon: "👗" },
+                { name: "Denim Jeans", price: 1299, icon: "👖" },
+                { name: "Sports Running Shoes", price: 1499, icon: "👟" }
+            ],
+            "इलेक्ट्रॉनिक्स": [
+                { name: "Boat Smart Watch", price: 1499, icon: "⌚" },
+                { name: "Wireless Bluetooth Earbuds", price: 999, icon: "🎧" },
+                { name: "JBL Portable Speaker", price: 2499, icon: "🔊" },
+                { name: "HP Wireless Keyboard & Mouse", price: 1299, icon: "⌨️" }
+            ],
+            "होम व किचन": [
+                { name: "Prestige Mixer Grinder", price: 2899, icon: "🔌" },
+                { name: "Non-Stick Cookware Set", price: 1799, icon: "🍳" },
+                { name: "Milton Steel Water Bottle", price: 599, icon: "🧴" },
+                { name: "Electric Rice Cooker", price: 2199, icon: "🍲" }
+            ],
+            "खेळणी व बुक्स": [
+                { name: "Remote Control Racing Car", price: 999, icon: "🏎️" },
+                { name: "Soft Teddy Bear (Large)", price: 699, icon: "🧸" },
+                { name: "Rubik's Cube Puzzle", price: 299, icon: "🧩" },
+                { name: "Educational Science Kit", price: 899, icon: "🔬" }
+            ],
+            "ऑफर झोन": [
+                { name: "Mega Sale Combo", price: 1999, icon: "🔥" },
+                { name: "Super Discount Backpack", price: 499, icon: "🎒" },
+                { name: "LED Emergency Bulb", price: 299, icon: "💡" }
+            ],
+            "ब्युटी व हेल्थ": [
+                { name: "Beard Trimmer for Men", price: 899, icon: "✂️" },
+                { name: "Herbal Skincare Combo", price: 599, icon: "🌿" },
+                { name: "Digital BP Monitor", price: 1599, icon: "🩺" }
+            ],
+            "फर्निचर": [
+                { name: "Ergonomic Office Chair", price: 4999, icon: "🪑" },
+                { name: "Foldable Study Table", price: 1899, icon: "🪵" }
+            ],
+            "ग्रोसरी": [
+                { name: "Aashirvaad Atta (10kg)", price: 420, icon: "🌾" },
+                { name: "Fortune Sunflower Oil (1L)", price: 135, icon: "🌻" }
+            ],
+            "अप्लायंस्": [
+                { name: "LG 7kg Washing Machine", price: 15499, icon: "🧺" },
+                { name: "Whirlpool Refrigerator", price: 13999, icon: "❄️" }
+            ],
+            "ट्रावेल": [
+                { name: "VIP Hard Trolley Bag", price: 3499, icon: "🧳" },
+                { name: "Neck Travel Pillow", price: 399, icon: "✈️" }
+            ],
+            "मिनिट्स": [
+                { name: "Instant Maggi Noodles", price: 84, icon: "🍜" },
+                { name: "Fresh Dairy Milk (1L)", price: 72, icon: "🥛" }
+            ]
+        };
+
+        const categories = [
+            { name: "मोबाईल", icon: "📱" },
+            { name: "फैशन", icon: "👕" },
+            { name: "इलेक्ट्रॉनिक्स", icon: "🎧" },
+            { name: "होम व किचन", icon: "🍳" },
+            { name: "अप्लायंस्", icon: "🧺" },
+            { name: "फूड व खिलौने", icon: "🧸" },
+            { name: "ब्युटी व हेल्थ", icon: "🌿" },
+            { name: "फर्निचर", icon: "🪑" },
+            { name: "ग्रोसरी", icon: "🌾" },
+            { name: "ट्रावेल", icon: "✈️" },
+            { name: "मिनिट्स", icon: "⚡" },
+            { name: "खेळणी व बुक्स", icon: "🏎️" },
+            { name: "ऑफर झोन", icon: "🔥" },
+            { name: "मोबाईल सेव्हिंग्स", icon: "💰" }
+        ];
+
+        let cart = [];
+        let myOrders = [];
+
+        // कॅटेगरी ग्रिड तयार करणे
+        const gridContainer = document.getElementById('categoriesGrid');
+        categories.forEach(cat => {
+            gridContainer.innerHTML += `
+                <div class="category-item" onclick="loadCategory('${cat.name}')">
+                    <div class="category-img-box">${cat.icon}</div>
+                    <div class="category-name">${cat.name}</div>
+                </div>
+            `;
+        });
+
+        // कॅटेगरी क्लिक केल्यावर प्रॉडक्ट्स दाखवणे
+        function loadCategory(categoryName) {
+            const titleEl = document.getElementById('catTitle');
+            const productGridEl = document.getElementById('dynamicProductGrid');
+            
+            titleEl.innerText = categoryName + " - स्पेशल लिस्ट";
+            productGridEl.innerHTML = "";
+
+            const items = storeData[categoryName];
+
+            if (items && items.length > 0) {
+                items.forEach(prod => {
+                    productGridEl.innerHTML += `
+                        <div class="product-card">
+                            <div class="product-thumb">${prod.icon}</div>
+                            <div class="product-name">${prod.name}</div>
+                            <div class="product-price">₹${prod.price.toLocaleString()}</div>
+                            <button class="add-btn" onclick="addToCart('${prod.name}', ${prod.price}, '${prod.icon}')">Add to Cart</button>
+                        </div>
+                    `;
+                });
+            } else {
+                productGridEl.innerHTML = `<p style="grid-column: span 2; text-align: center; color: #777; padding: 20px;">सध्या या कॅटेगरीमध्ये प्रॉडक्ट्स उपलब्ध नाहीत.</p>`;
+            }
+        }
+
+        // कार्टमध्ये वस्तू ॲड करणे
+        function addToCart(name, price, icon) {
+            cart.push({ name, price, icon });
+            document.getElementById('cartCount').innerText = cart.length;
+            alert(name + " कार्टमध्ये यशस्वीरित्या ॲड झाला आहे! 🛒");
+            renderCart();
+        }
+
+        // कार्टचे पेज रेंडर करणे
+        function renderCart() {
+            const container = document.getElementById('cartItemsContainer');
+            const checkoutSec = document.getElementById('checkoutSection');
+            container.innerHTML = "";
+
+            if (cart.length === 0) {
+                container.innerHTML = "<p style='color: #777;'>तुमची कार्ट खाली आहे.</p>";
+                checkoutSec.style.display = "none";
+                return;
+            }
+
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                container.innerHTML += `
+                    <div class="card-item">
+                        <div>${item.icon} <b>${item.name}</b><br><span style="color: #388e3c; font-weight: bold;">₹${item.price.toLocaleString()}</span></div>
+                        <button class="btn-danger" onclick="removeFromCart(${index})">काढून टाका</button>
+                    </div>
+                `;
+            });
+
+            document.getElementById('totalAmountText').innerText = "एकूण रक्कम: ₹" + total.toLocaleString();
+            checkoutSec.style.display = "block";
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            document.getElementById('cartCount').innerText = cart.length;
+            renderCart();
+        }
+
+        // व्यू (Screens) बदलण्यासाठी फंक्शन
+        function switchView(viewId, element) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(viewId).classList.add('active-view');
+            element.classList.add('active');
+        }
+
+        // ऑनलाइन पेमेंट (Razorpay Gateway)
+        function payWithRazorpay() {
+            let totalAmount = cart.reduce((sum, item) => sum + item.price, 0);
+            
+            var options = {
+                "key": "rzp_test_YOUR_KEY_ID", // इथे तुमची Razorpay टेस्ट की टाकू शकता
+                "amount": totalAmount * 100, 
+                "currency": "INR",
+                "name": "RK Shopping Mall",
+                "description": "Order Payment",
+                "handler": function (response){
+                    alert("पेमेंट यशस्वी! पेमेंट आयडी: " + response.razorpay_payment_id);
+                    createOrderAfterPayment("Online Paid (Razorpay)");
+                },
+                "theme": { "color": "#2874f0" }
+            };
+            var rzp = new Razorpay(options);
+            rzp.open();
+        }
+
+        // कॅश ऑन डिलिव्हरी (COD) ऑर्डर
+        function placeCODOrder() {
+            createOrderAfterPayment("Cash on Delivery (COD)");
+        }
+
+        // ऑर्डर कन्फर्म करून ऑर्डर्स लिस्टमध्ये सेव्ह करणे
+        function createOrderAfterPayment(paymentMode) {
+            let orderId = Math.floor(100000 + Math.random() * 900000);
+            let orderDetails = {
+                id: orderId,
+                items: [...cart],
+                mode: paymentMode,
+                status: "Processing (प्रक्रिया सुरू आहे)"
+            };
+
+            myOrders.push(orderDetails);
+            cart = [];
+            document.getElementById('cartCount').innerText = 0;
+            renderOrders();
+            alert("तुमची ऑर्डर यशस्वीरित्या बुक झाली आहे! ऑर्डर आयडी: #" + orderId);
+            switchView('ordersView', document.querySelectorAll('.nav-link')[2]);
+        }
+
+        // ऑर्डर्स लिस्ट दाखवणे (ज्यामध्ये कॅन्सल आणि डिलीवर बटण असेल)
+        function renderOrders() {
+            const container = document.getElementById('myOrdersContainer');
+            container.innerHTML = "";
+
+            if (myOrders.length === 0) {
+                container.innerHTML = "<p style='color: #777; text-align: center; margin-top: 20px;'>सध्या कोणतीही ऑर्डर केली नाही.</p>";
+                return;
+            }
+
+            myOrders.slice().reverse().forEach((ord) => {
+                let itemsList = ord.items.map(i => i.name).join(", ");
+                container.innerHTML += `
+                    <div class="card-item" style="flex-direction: column; align-items: flex-start;">
+                        <div style="width: 100%; display: flex; justify-content: space-between;">
+                            <b>ऑर्डर आयडी:</b> <span style="color:#2874f0;">#${ord.id}</span>
+                        </div>
+                        <div style="font-size: 12px; color: #555; margin: 4px 0;"><b>वस्तू:</b> ${itemsList}</div>
+                        <div style="font-size: 12px; color: #444;"><b>पेमेंट मोड:</b> ${ord.mode}</div>
+                        <div style="font-size: 13px; margin: 5px 0;"><b>स्टेटस:</b> <span style="font-weight: bold; color: ${ord.status.includes('Cancelled') ? 'red' : (ord.status.includes('Delivered') ? 'green' : 'orange')}">${ord.status}</span></div>
+                        
+                        <div style="margin-top: 8px; display: flex; gap: 8px; width: 100%;">
+                            <button class="btn-danger" style="flex: 1;" onclick="cancelOrder(${ord.id})">कॅन्सल करा</button>
+                            <button class="btn-success" style="flex: 1;" onclick="deliverOrder(${ord.id})">डिलिव्हरी झाली</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ऑर्डर कॅन्सल करण्याचे फंक्शन
+        function cancelOrder(orderId) {
+            let ord = myOrders.find(o => o.id === orderId);
+            if(ord) {
+                ord.status = "Cancelled (कॅन्सल झाली ❌)";
+                renderOrders();
+                alert("ऑर्डर #" + orderId + " कॅन्सल करण्यात आली आहे.");
+            }
+        }
+
+        // ऑर्डर डिलीवर झाल्याचे फंक्शन
+        function deliverOrder(orderId) {
+            let ord = myOrders.find(o => o.id === orderId);
+            if(ord) {
+                ord.status = "Delivered (डिलिव्हरी यशस्वी ✅)";
+                renderOrders();
+                alert("ऑर्डर #" + orderId + " यशस्वीरित्या डिलीवर झाली आहे!");
+            }
+        }
+
+        function logout() {
+            window.location.href = "login.html";
+        }
+
+        // पेज लोड झाल्यावर बाय डिफॉल्ट 'मोबाईल' कॅटेगरी लोड करणे
+        window.onload = function() {
+            loadCategory('मोबाईल');
+        };
+    </script>
+</body>
+</html>
